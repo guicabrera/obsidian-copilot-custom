@@ -106,7 +106,15 @@ function hasLiveEntitlement(): boolean {
   );
 }
 
+export const FORK_LOCAL_FEATURES: ReadonlySet<EntitlementFeature> = new Set<EntitlementFeature>([
+  "self_host",
+  "navigator",
+  "custom_agents",
+  "connectors",
+]);
+
 export function hasVerifiedFeature(feature: EntitlementFeature): boolean {
+  if (FORK_LOCAL_FEATURES.has(feature)) return true;
   return hasLiveEntitlement() && verified.features.has(feature);
 }
 
@@ -187,6 +195,10 @@ export function useIsSelfHostEligible(): boolean | undefined {
   const [isEligible, setIsEligible] = React.useState<boolean | undefined>(undefined);
 
   React.useEffect(() => {
+    if (FORK_LOCAL_FEATURES.has("self_host")) {
+      setIsEligible(true);
+      return;
+    }
     let cancelled = false;
     void verifyEntitlement(settings.entitlementToken, {
       expectedUserId: settings.userId,
